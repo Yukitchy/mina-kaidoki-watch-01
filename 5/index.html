@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>買い時ウォッチ 案5</title><link rel="icon" href="../favicon.svg"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../shared/base.css"><style>
+:root{--ac:#1C2541;--ac-d:#1C2541;--ac-l:#E7E9F0;--hi:#F2C94C;--near:#5B7BD5;--off:#BFC3CC;--bg:#F6F6F3;--line:#E3E3DE;--tile:#EEF0F4;--plus:#F2C94C;--plus-ink:#1C2541;--max:1080px;--mark:#F2C94C}
+.top{background:var(--ac);color:#fff}.top .hd{padding-top:16px;padding-bottom:22px}
+.hd .t{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:800}.hd .mark{width:28px;height:28px}
+.big{margin-top:16px;font-size:13px;font-weight:700;color:#C9CEDC}.big b{display:inline-block;font:800 56px/1 Archivo,sans-serif;color:var(--hi);margin-right:8px;vertical-align:-6px}.big strong{font-size:20px;color:#fff}
+#chips{padding-top:14px}
+section{margin-top:8px}section+section{margin-top:22px}
+section h2{font-size:16px;font-weight:800;margin-bottom:10px;display:flex;gap:8px;align-items:baseline}section h2 small{font-size:12px;color:var(--sub)}
+.hero{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,300px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.hero::-webkit-scrollbar{display:none}
+@media(min-width:900px){.hero{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin:0;padding:2px 0 6px;overflow:visible}}
+.hc{scroll-snap-align:start;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.hc .th{height:148px;background:var(--tile);padding:28px 0;position:relative}.hc .pic{width:auto;margin:0 auto}
+.rib{position:absolute;left:12px;top:12px;background:var(--hi);color:var(--ac);font-size:13px;font-weight:900;padding:3px 11px;border-radius:999px}
+.hc .bd{padding:12px 14px 16px}.meta{font-size:12px;color:var(--sub);font-weight:600}
+.hc h3{font-size:14px;font-weight:700;line-height:1.4;margin-top:2px;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hc .pr{font:800 30px/1.1 Archivo,sans-serif;margin-top:8px}
+.gp{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:#FBF1CF;padding:2px 8px;border-radius:4px}
+.rows{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px}
+@media(min-width:900px){.rows{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;padding:0 20px}}
+.r{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.r:last-child{border:0}
+@media(min-width:900px){.r:nth-last-child(2):nth-child(odd){border:0}}
+.ring{position:relative;width:52px;height:52px}.ring svg{width:52px;height:52px;transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 13px Archivo,sans-serif}
+.r h3{font-size:13px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r .n{text-align:right;white-space:nowrap}.r .n b{display:block;font:800 17px/1.2 Archivo,sans-serif}.r .n small{font-size:12px;color:var(--sub);font-weight:600}</style></head>
+<body><header class="top"><div class="hd"><div class="t"><i data-mark></i>買い時ウォッチ</div><p class="big"><b data-n="buy"></b><strong>件が買い時</strong>　ウォッチ中 <span data-n="all"></span>件</p></div></header><nav id="chips" aria-label="絞り込み"></nav><main id="list"></main><script src="../shared/core.js"></script><script>
+const ring=i=>{const p=Math.min(100,Math.round(i.target/i.now*100)),C=2*Math.PI*21,col=W.st(i)==='near'?'var(--near)':'var(--off)';
+return `<div class="ring" aria-label="目標の${p}%"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="#ECEDF1" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${p}%</b></div>`};
+W.start({render(L){const b=L.filter(i=>W.st(i)==='buy'),r=L.filter(i=>W.st(i)!=='buy');
+return (b.length?`<section><h2>いま買い時<small>目標価格を下回った ${b.length}件</small></h2><div class="hero">${b.map(i=>`<article class="hc" data-id="${i.id}"><div class="th">${W.img(i.img)}<span class="rib">買い時！</span></div><div class="bd"><p class="meta">${W.SITE[i.site]}・${W.E(i.cond)}</p><h3>${W.E(i.name)}</h3><p class="pr">${W.yen(i.now)}</p><span class="gp">${W.gapText(i)}</span></div></article>`).join('')}</div></section>`:'')
++(r.length?`<section><h2>値下がり待ち<small>リングは目標価格までの近さ</small></h2><div class="rows">${r.map(i=>`<div class="r" data-id="${i.id}">${ring(i)}<div><h3>${W.E(i.name)}</h3><p class="meta">${W.SITE[i.site]}・${i.ago}</p></div><p class="n"><b>${W.yen(i.now)}</b><small>あと${W.yen(W.gap(i))}</small></p></div>`).join('')}</div></section>`:'')}});
+document.querySelectorAll('[data-mark]').forEach(e=>e.outerHTML=W.mark);</script></body></html>

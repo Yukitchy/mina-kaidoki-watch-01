@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>買い時ウォッチ 案1</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../shared/base.css"><style>
+.hd{padding-top:18px;padding-bottom:14px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.hd h1{font-size:22px;font-weight:900;color:var(--ac-d);line-height:1.2;letter-spacing:.02em}
+.lead{font-size:13px;color:var(--sub)}.lead strong{font-size:18px;color:var(--ink);margin:0 2px}
+#chips{border-bottom:1px solid var(--line)}
+section{padding:18px 0 0}section.buy{background:#fdf6dc;margin:14px -16px 0;padding:18px 16px 2px}
+@media(min-width:792px){section.buy{border-radius:12px}}
+section h2{font-size:18px;font-weight:800;display:flex;align-items:baseline;gap:8px}section h2 small{font-size:12px;color:var(--sub)}
+.card{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+section.buy .card{border-color:#efe3b8}section.buy .card:last-child{border:0}
+.th{width:84px;height:84px;border-radius:8px;background:var(--tile);border:1px solid var(--line);padding:14px}section.buy .th{background:#fff}
+.meta{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.site{font-size:12px;font-weight:700;background:var(--ac-l);color:var(--ac-d);border-radius:3px;padding:1px 6px}
+.cond{font-size:12px;font-weight:600;color:var(--sub);border:1px solid var(--line);border-radius:3px;padding:0 6px;background:#fff}
+h3{font-size:15px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px;flex-wrap:wrap}.pr b{font-size:22px;font-weight:900}.pr span{font-size:13px;color:var(--sub);font-weight:600}
+.tags{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}
+.b{font-size:12px;font-weight:800;border-radius:3px;padding:1px 7px}
+.b.buy{background:var(--hi)}.b.near{border:1px solid var(--ac);color:var(--ac-d);background:#fff}.b.watch{border:1px solid var(--line);color:var(--sub);background:#fff}
+.drop{font-size:12px;color:var(--sub)}</style></head>
+<body><header class="hd"><i data-mark></i><div><h1>買い時ウォッチ</h1><p class="lead">いま<strong class="num" data-n="buy"></strong>件が買い時</p></div></header><nav id="chips" aria-label="絞り込み"></nav><main id="list"></main><script src="../shared/core.js"></script><script>
+const NOTE={buy:'目標価格を下回りました',near:'目標まで10%以内',watch:'値下がり待ち'};
+const card=i=>{const s=W.st(i);return `<article class="card" data-id="${i.id}"><div class="th">${W.img(i.img)}</div><div><div class="meta"><span class="site">${W.SITE[i.site]}</span><span class="cond">${W.E(i.cond)}</span></div>
+<h3>${W.E(i.name)}</h3><div class="pr"><b class="num">${W.yen(i.now)}</b><span class="num">目標 ${W.yen(i.target)}</span></div>
+<div class="tags"><span class="b ${s}">${s==='buy'?'買い時！':''}${W.gapText(i)}</span><span class="drop num">${W.dropText(i)}</span></div></div></article>`};
+W.start({render(L){const g={buy:[],near:[],watch:[]};L.forEach(i=>g[W.st(i)].push(i));
+return Object.keys(g).filter(k=>g[k].length).map(k=>`<section class="${k}"><h2>${W.ST[k]}<small>${NOTE[k]}・${g[k].length}件</small></h2>${g[k].map(card).join('')}</section>`).join('')}});
+document.querySelectorAll('[data-mark]').forEach(e=>e.outerHTML=W.mark);</script></body></html>
