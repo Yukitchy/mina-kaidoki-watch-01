@@ -40,13 +40,14 @@ const drop=i=>i.start-i.now, rate=i=>Math.round(drop(i)/i.start*100);
 const dropText=i=>drop(i)>0?`登録時から −${yen(drop(i))}（−${rate(i)}%）`:'登録したばかり';
 const img=k=>`<svg class="pic" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IMG[k]||IMG.box}</svg>`;
 const mark=`<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6v9.5L17.5 29 29 17.5 15.5 4H6a2 2 0 0 0-2 2z" fill="var(--mark,var(--ac))"/><circle cx="10" cy="10" r="2.3" fill="#fff"/><path d="M17 12v9m-3.5-3.5L17 21l3.5-3.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const S={site:'all',st:''};
+const S={site:'all',st:'',tab:'watch'};
 const ORD={buy:0,near:1,watch:2};
-const list=()=>I.filter(i=>(S.site==='all'||FAM[i.site]===S.site)&&(!S.st||st(i)===S.st)).sort((a,b)=>ORD[st(a)]-ORD[st(b)]||a.now/a.target-b.now/b.target);
+const list=()=>{const L=I.filter(i=>(S.site==='all'||FAM[i.site]===S.site)&&(!S.st||st(i)===S.st)&&(S.tab!=='down'||drop(i)>0));
+  return S.tab==='set'?[]:S.tab==='hist'?L.reverse():S.tab==='down'?L.sort((a,b)=>rate(b)-rate(a)):L.sort((a,b)=>ORD[st(a)]-ORD[st(b)]||a.now/a.target-b.now/b.target)};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let V;
 function draw(){
-  const L=list();$('#list').innerHTML=L.length?V.render(L):'<p class="empty">この条件の商品はありません</p>';
+  const L=list();$('#list').innerHTML=L.length?V.render(L):`<p class="empty">${S.tab==='set'?'通知の設定はこれから作ります':'この条件の商品はありません'}</p>`;
   for(const k in ST)$$(`[data-n=${k}]`).forEach(e=>e.textContent=I.filter(i=>st(i)===k).length);
   $$('[data-n=all]').forEach(e=>e.textContent=I.length);
   $$('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.site?S.site===b.dataset.site:S.st===b.dataset.st));
@@ -65,9 +66,9 @@ function start(v){
   $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
     if(b.dataset.site)S.site=b.dataset.site;else S.st=S.st===b.dataset.st?'':b.dataset.st;draw()};
   document.body.insertAdjacentHTML('beforeend',`<nav class="tabs" aria-label="メニュー"><div class="in">
-<a aria-current="page">${svg(ico.watch)}<span>ウォッチ</span></a><a>${svg(ico.down)}<span>値下がり</span></a>
+<a data-tab="watch" aria-current="page">${svg(ico.watch)}<span>ウォッチ</span></a><a data-tab="down">${svg(ico.down)}<span>値下がり</span></a>
 <button class="plus" type="button" aria-label="欲しいものを追加">${svg('<path d="M12 5v14M5 12h14"/>','stroke-width="2.6"')}</button>
-<a>${svg(ico.hist)}<span>履歴</span></a><a>${svg(ico.set)}<span>設定</span></a></div></nav>
+<a data-tab="hist">${svg(ico.hist)}<span>履歴</span></a><a data-tab="set">${svg(ico.set)}<span>設定</span></a></div></nav>
 <dialog id="add" aria-labelledby="addh"><form id="addf" novalidate><div class="grab"></div><h2 id="addh">欲しいものを追加</h2>
 <label class="f"><span>商品名またはURL</span><input class="fi" name="name" autocomplete="off" placeholder="例: Crucial T500 1TB"></label>
 <label class="f"><span>買い時価格（この値段以下になったら知らせる）</span><span class="yen"><i>¥</i><input class="fi num" name="target" inputmode="numeric" autocomplete="off" placeholder="10,000"></span></label>
@@ -75,6 +76,12 @@ function start(v){
 <fieldset class="f"><legend>状態</legend><div class="seg"><label><input type="radio" name="cond" value="新品"><span>新品だけ</span></label><label><input type="radio" name="cond" value="中古" checked><span>中古・フリマもOK</span></label></div></fieldset>
 <p class="err" aria-live="polite"></p>
 <div class="act"><button type="button" class="cancel">やめる</button><button class="go">ウォッチに追加</button></div></form></dialog>`);
+  /* タブ切替=案1 バネ 0.38s（ウリドキ tab-anim.js と同じ動き）。タブが変わった時だけ body.sw を付け直す。向き(--d)も渡す */
+  const T=['watch','down','hist','set'];let tm;document.body.dataset.tab=S.tab;
+  $('.tabs').addEventListener('click',e=>{const a=e.target.closest('[data-tab]');if(!a||a.dataset.tab===S.tab)return;
+    const b=document.body;b.style.setProperty('--d',T.indexOf(a.dataset.tab)>T.indexOf(S.tab)?1:-1);
+    S.tab=b.dataset.tab=a.dataset.tab;$$('.tabs [data-tab]').forEach(x=>x===a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+    draw();scrollTo(0,0);b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('sw'),700)});
   const dlg=$('#add'),f=$('#addf');const F=n=>f.elements[n];
   $('.plus').onclick=()=>{f.reset();$('.err').textContent='';dlg.showModal()};
   $('.cancel').onclick=()=>dlg.close();

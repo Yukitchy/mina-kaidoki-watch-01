@@ -15,7 +15,7 @@ button{font:inherit;color:inherit}
 .dot.buy{background:var(--hi)}.dot.near{background:var(--near)}.dot.watch{background:var(--off)}
 .chip[aria-pressed=true] .dot{box-shadow:0 0 0 2px #fff}
 .pic{width:100%;height:100%;display:block}
-.empty{padding:56px 0;text-align:center;color:var(--sub);font-size:14px}
+.empty{grid-column:1/-1;padding:56px 0;text-align:center;color:var(--sub);font-size:14px}
 .fresh{animation:fr 2.6s ease-out}@keyframes fr{0%,45%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 3px transparent}}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--tabbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
 .tabs .in{max-width:560px;margin:0 auto;height:var(--tabh);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
@@ -50,3 +50,10 @@ dialog#add::backdrop{background:rgba(16,18,22,.5)}
 .act button{min-height:50px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
 .cancel{background:#fff;border:1px solid #cfd6da}
 .go{background:var(--ac);border:0;color:#fff!important}
+/* タブ切替=案1 バネ 0.38s（ウリドキ app.css と同一。.swは core.js がタブが変わった時だけ付ける） */
+body.sw #chips,body.sw #list{animation:spring .38s cubic-bezier(.34,1.7,.5,1)}
+@keyframes spring{from{opacity:0;transform:translateX(calc(var(--d)*56px))}}
+body.sw .tabs a[aria-current] svg{animation:hop .42s cubic-bezier(.34,1.8,.5,1)}
+@keyframes hop{40%{transform:translateY(-7px)}}
+body[data-tab=set] #chips{display:none}
+@media (prefers-reduced-motion:reduce){body.sw #chips,body.sw #list,body.sw .tabs *{animation:none!important}}
